@@ -1,13 +1,3 @@
-# HereSphere Demo 暂停弹窗 —— 本地样本逆向与绕过
-
-样本：`F:\SteamLibrary\steamapps\common\HereSphere Demo`（Steam appid **1560410**，UE4.25 Shipping）
-现象：播放到一半按暂停 → 弹购买/试用提示框（`WBP_DemoPrompt`）。
-
-**当前状态：已安装好，直接开游戏验证即可。** 弹窗的总开关 `bIsDemo` 已在运行时被按成 `false`，
-并带一层"弹窗真出现就折叠"的兜底。
-
----
-
 ## 0. 逆向结论
 
 | 证据 | 位置 | 说明 |
