@@ -1,0 +1,12 @@
+﻿[2026-11-29 17:00:14.0216555] Starting Lua mod 'CheatManagerEnablerMod'
+[2026-11-29 17:00:14.0295731] [RegisterHook] Registered native hook (1, 2) for Function /Script/Engine.PlayerController:ClientRestart
+[2026-11-29 17:00:14.0312033] Starting Lua mod 'ConsoleCommandsMod'
+[2026-11-29 17:00:14.0354766] Starting Lua mod 'ConsoleEnablerMod'
+[2026-11-29 17:00:14.0381262] [RegisterHook] Registered native hook (3, 4) for Function /Script/Engine.PlayerController:ClientRestart
+[2026-11-29 17:00:14.0388274] Starting Lua mod 'BPML_GenericFunctions'
+[2026-11-29 17:00:14.0405365] Starting Lua mod 'BPModLoaderMod'
+[2026-11-29 17:00:14.0537860] Starting Lua mod 'Keybinds'
+[2026-11-29 17:00:14.0548460] Starting Lua mod 'HSDemoBypass'
+[2026-11-29 17:00:14.0707236] [Lua] [HSDemoBypass] precise hooks: 0 registered[2026-11-29 17:00:14.0709534] [Lua] [HSDemoBypass] RegisterProcessEventPreCallback unavailable[2026-11-29 17:00:14.0817521] [Lua] [HSDemoBypass] loaded (loop=true)[2026-11-29 17:00:14.0822076] Starting mods (from enabled.txt (F:\SteamLibrary\steamapps\common\HereSphere Demo\HereSphere\Binaries\Win64\ue4ss\Mods), no defined load order)...
+[2026-11-29 17:00:14.4852634] [Lua] [HSDemoBypass] bIsDemo -> false @ BP_HSWidgetCollection_C /Game/Maps/Main.Main:PersistentLevel.WidgetCollectionChildActor_BP_HSWidgetCollection_C_CAT_2147482508[2026-11-29 17:00:14.4861210] [Lua] [HSDemoBypass] MinutesBetweenDemoPopups -> 1e+09 @ BP_HSWidgetCollection_C /Game/Maps/Main.Main:PersistentLevel.WidgetCollectionChildActor_BP_HSWidgetCollection_C_CAT_2147482508[2026-11-29 17:00:14.4873531] [HashTables] Detected pointer hash: HashCombine
+[2026-11-29 17:00:15.5838893] [Lua] [HSDemoBypass] DIAG: FindAllOf('Function') unavailable[2026-11-29 17:00:16.5833322] [Lua] [HSDemoBypass] broad sweep: FindAllOf('Class') unavailable[2026-11-29 17:00:16.9155172] [FCallbackGarbageCollector] Freed invalid callbacks!
