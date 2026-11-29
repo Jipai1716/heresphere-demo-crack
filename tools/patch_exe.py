@@ -24,7 +24,7 @@ import os
 import shutil
 import sys
 
-DEFAULT_EXE = r"F:\SteamLibrary\steamapps\common\HereSphere Demo\HereSphere\Binaries\Win64\HereSphere-Win64-Shipping.exe"
+DEFAULT_EXE = os.environ.get("HERESPHERE_EXE", "")   # 或 --exe / --addr 传入
 BAK_SUFFIX = ".ori-bak"
 
 
@@ -66,6 +66,8 @@ def main():
     a = ap.parse_args()
 
     exe = a.exe
+    if not exe:
+        sys.exit("需要 --exe 指定 HereSphere-Win64-Shipping.exe，或设置环境变量 HERESPHERE_EXE")
     if not os.path.isfile(exe):
         sys.exit("找不到 exe: %s" % exe)
     bak = exe + BAK_SUFFIX

@@ -22,7 +22,7 @@ try:
 except Exception:
     pass
 
-DEFAULT_EXE = r"F:\SteamLibrary\steamapps\common\HereSphere Demo\HereSphere\Binaries\Win64\HereSphere-Win64-Shipping.exe"
+DEFAULT_EXE = os.environ.get("HERESPHERE_EXE", "")   # 或 --exe 传入
 
 DEMO_SYMBOLS = [
     "bIsDemo", "DemoPopupTime", "MinutesBetweenDemoPopups", "DemoPromptCountdown",
@@ -43,6 +43,8 @@ def main():
     ap.add_argument("--search", nargs="*", default=[], help="额外关键字")
     a = ap.parse_args()
 
+    if not a.exe:
+        sys.exit("需要 --exe 指定 HereSphere-Win64-Shipping.exe，或设置环境变量 HERESPHERE_EXE")
     if not os.path.isfile(a.exe):
         sys.exit("找不到 exe: %s" % a.exe)
     data = open(a.exe, "rb").read()

@@ -1,3 +1,13 @@
+# HereSphere Demo 暂停弹窗 —— 本地样本逆向与绕过
+
+样本：Steam appid **1560410**（HereSphere VR Video Player Demo，UE4.25 Shipping 打包）
+安装目录在下文用 `<GAME_DIR>` 表示，典型值 `<Steam 库>\steamapps\common\HereSphere Demo`。
+
+**当前状态：已安装好，直接开游戏验证即可。** 弹窗的总开关 `bIsDemo` 已在运行时被按成 `false`，
+并带一层"弹窗真出现就折叠"的兜底。
+
+---
+
 ## 0. 逆向结论
 
 | 证据 | 位置 | 说明 |
@@ -16,7 +26,23 @@
 
 ---
 
-## 1. 方案 A：UE4SS + HSDemoBypass（已安装，推荐）
+## 1. 环境要求
+
+| 依赖 | 说明 |
+|---|---|
+| Windows 10/11 + PowerShell 5.1 | 脚本用 5.1 语法，`pwsh 7` 也可 |
+| Python 3.8+ 与 `pefile` | 仅方案 B（PE 打补丁）需要：`python -m pip install pefile` |
+| UE4SS v4.0.0 | 由安装脚本自动下载并校验 SHA256，无需预装 |
+| HereSphere Demo | Steam appid 1560410，下文用 `<GAME_DIR>` 指代安装目录 |
+
+```powershell
+# 可选：把游戏目录存成环境变量，后面所有命令都不用再传路径
+$env:HERESPHERE_DIR = "<GAME_DIR>"
+```
+
+---
+
+## 2. 方案 A：UE4SS + HSDemoBypass（推荐）
 
 ```
 HereSphere\Binaries\Win64\
@@ -36,11 +62,13 @@ HereSphere\Binaries\Win64\
 2. **拦函数**：对所有候选类尝试 `RegisterHook("...ShowDemoPrompt")`（返回 true 跳过原函数），并尝试 `RegisterProcessEventPreCallback` 做名字过滤。
 3. **兜底**：每 700ms 检查 `WBP_DemoPrompt_C` 根 widget，若 `GetVisibility()==0`（Visible）就设 `Collapsed`（只处理根对象，不碰按钮等子控件，也不销毁）。
 
-重装 / 换机器 / 换目录：
+安装 / 换机器 / 换目录：
 
 ```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\install_ue4ss.ps1 -GameDir "<GAME_DIR>"
+# 已设 $env:HERESPHERE_DIR 时可省略 -GameDir
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\install_ue4ss.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\install_ue4ss.ps1 -GameDir "D:\...\HereSphere Demo"
+# 卸载
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\install_ue4ss.ps1 -Uninstall
 ```
 
@@ -49,7 +77,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\install_ue4ss.ps1 -U
 
 ---
 
-## 2. 实测记录（本机 UE4SS.log，节选见 `evidence\UE4SS-run.log`）
+## 3. 运行时实测记录（节选见 `evidence\UE4SS-run.log`）
 
 ```
 Starting Lua mod 'HSDemoBypass'
@@ -68,16 +96,18 @@ Starting Lua mod 'HSDemoBypass'
 
 ---
 
-## 3. 方案 B：exe 级永久补丁（可选，做之前先想清楚）
+## 4. 方案 B：exe 级永久补丁（可选）
 
 这份 exe 没有符号表（只留 `HereSphere-Win64-Shipping.pdb` 名字），静态定位要靠 Ghidra 手工逆：
 
 1. `python .\tools\patch_exe.py --info` 看节表/ImageBase（已验证：ImageBase 0x140000000，.text 0x1000 起）。
+   目标 exe 从环境变量 `HERESPHERE_EXE` 或 `--exe` 取。
 2. Ghidra 载入 exe → 在 UE 名字池里搜 `bIsDemo` / `MinutesBetweenDemoPopups` 的引用 →
    跟到 `BP_HSWidgetCollection_C` 的 tick/判断函数 → 找到 `cmp [reg+off],0` 那一处 → 记录 RVA。
 3. 打补丁（自动备份、可回滚、支持绝对地址）：
 
 ```powershell
+$env:HERESPHERE_EXE = "<GAME_DIR>\HereSphere\Binaries\Win64\HereSphere-Win64-Shipping.exe"
 python .\tools\patch_exe.py --rva 0x1A2B3C40 --verify    # 先看原字节像不像函数/分支
 python .\tools\patch_exe.py --rva 0x1A2B3C40 --bytes "B0 00 C3"   # mov al,0; ret
 python .\tools\patch_exe.py --addr 0x7FF6A1B2C3D4 --ret           # 绝对地址自动扣 ImageBase
@@ -89,17 +119,17 @@ python .\tools\patch_exe.py --restore                              # 回滚
 
 ---
 
-## 4. 验证清单
+## 5. 验证清单
 
 - [ ] 播放任意视频到 1/3，按暂停 → 不出现购买弹窗，控制条正常
 - [ ] 连续暂停/快进/倒退 5 次以上 → 仍不弹
 - [ ] `ue4ss\UE4SS.log` 里有 `bIsDemo -> false @ ...`
 - [ ] 启动参数加 `--disable-ue4ss` 再试 → 弹窗复现（证明是 mod 在起作用）
-- [ ] 若看到弹窗一闪而过 → 第 3 层兜底在工作，把 log 发我，我把 `bIsDemo` 的持有对象再扩大范围
+- [ ] 若弹窗一闪而过，说明第 3 层兜底在生效；此时把 `ue4ss\UE4SS.log` 里 `bIsDemo -> false` 的对象名补进 `CANDIDATE_CLASSES` 即可扩大覆盖范围
 
 ---
 
-## 5. 回滚
+## 6. 回滚
 
 | 操作 | 命令 |
 |---|---|
@@ -110,7 +140,7 @@ python .\tools\patch_exe.py --restore                              # 回滚
 
 ---
 
-## 6. 文件
+## 7. 目录说明
 
 | 文件 | 用途 |
 |---|---|

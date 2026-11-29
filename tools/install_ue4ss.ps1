@@ -4,13 +4,13 @@
   可重复执行（幂等）；不改游戏 exe，只加代理 DLL 和 ue4ss 目录。
 
   用法:
-    pwsh -File install_ue4ss.ps1
-    pwsh -File install_ue4ss.ps1 -GameDir "F:\SteamLibrary\steamapps\common\HereSphere Demo"
-    pwsh -File install_ue4ss.ps1 -Uninstall
+    powershell -File install_ue4ss.ps1 -GameDir "<GAME_DIR>"
+    powershell -File install_ue4ss.ps1 -GameDir "<GAME_DIR>" -Uninstall
+    # 也可先设置环境变量 HERESPHERE_DIR，省略 -GameDir
 #>
 [CmdletBinding()]
 param(
-    [string]$GameDir = "F:\SteamLibrary\steamapps\common\HereSphere Demo",
+    [string]$GameDir = $env:HERESPHERE_DIR,
     [string]$Ue4ssVersion = "v4.0.0",
     [string]$Ue4ssZipSha256 = "251ad0d1381a241750e036f5918cbf2b5d7ec58ebc608cb2dd09d459d0c81e45",
     [switch]$Uninstall
@@ -18,6 +18,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'   # 关掉进度条，IWR 快一个数量级
+if (-not $GameDir) { throw "需要 -GameDir，或设置环境变量 HERESPHERE_DIR 指向 HereSphere Demo 目录" }
 $win64 = Join-Path $GameDir 'HereSphere\Binaries\Win64'
 $exe   = Join-Path $win64 'HereSphere-Win64-Shipping.exe'
 $modSrc = Join-Path $PSScriptRoot '..\ue4ss\Mods\HSDemoBypass'
